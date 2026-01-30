@@ -1,0 +1,159 @@
+We’ll do this the right way and in the right order:
+
+👉 FIRST: Real PDF generation
+👉 THEN: QR code generation
+
+Why this order matters:
+
+The PDF layout must be final before embedding QR codes
+
+QR codes depend on ticket ID + validation URL
+
+This avoids rework and broken PDFs
+
+🅰️ PART A — REAL PDF GENERATION (jsPDF)
+
+We’ll use jsPDF (lightweight, reliable, widely used).
+
+🎯 GOAL (PDF)
+
+Generate a real downloadable PDF (not print workaround)
+
+PDF layout must match the on-screen ticket
+
+One click → file downloads
+
+Works offline
+
+FCFA formatting preserved
+
+🧠 COPILOT PROMPT — REAL PDF GENERATION
+
+Paste everything below into Copilot 👇
+
+🧠 COPILOT PROMPT — Real PDF Ticket Generation (jsPDF)
+
+GOAL: Implement real PDF generation for tickets using jsPDF.
+
+🔍 ANALYSIS PHASE (MANDATORY)
+
+Scan the project to identify:
+
+TicketPage layout and data structure
+
+Where ticket data is fetched
+
+Existing download/print logic
+
+Whether any PDF library already exists
+
+📦 DEPENDENCY INSTALLATION (ALLOWED)
+
+Install:
+
+jspdf
+
+⚠️ Do NOT install other PDF libraries.
+
+🧾 PDF GENERATION REQUIREMENTS
+
+Create a reusable function:
+
+generateTicketPDF(ticketData)
+
+PDF layout must include:
+
+App name / title
+
+Ticket ID
+
+Passenger name & email
+
+Route (From → To)
+
+Departure date & time
+
+Bus number
+
+Seat(s)
+
+Amount paid (FCFA)
+
+Payment status
+
+QR placeholder text (box, no QR yet)
+
+🎨 LAYOUT RULES
+
+Single-page PDF
+
+Vertical layout
+
+Clear spacing
+
+No overflow
+
+Use basic fonts (no custom fonts yet)
+
+Currency format: X,XXX FCFA
+
+🖱️ UI INTEGRATION
+
+Replace “Download PDF” behavior
+
+Button triggers jsPDF generation
+
+Auto-download file:
+
+Filename: ticket_<ticketId>.pdf
+
+⛔ STRICTLY DO NOT
+
+Do NOT change ticket API
+
+Do NOT change ticket layout logic
+
+Do NOT add QR code yet
+
+Do NOT break print functionality
+
+✅ COMPLETION CHECKLIST
+
+✔ jsPDF installed
+✔ Real PDF downloads
+✔ Layout readable & professional
+✔ No regressions in print view
+
+Stop after implementation and wait for review.
+
+🛑 STOP POINT AFTER PART A
+
+When Copilot finishes PDF generation:
+
+❌ Don’t move ahead
+
+✅ Paste Copilot’s response here
+
+I will approve PDF layout before QR codes
+
+🅱️ PART B — QR CODE GENERATION (NEXT STEP)
+
+Once PDF is approved, we’ll add QR codes.
+
+What QR will encode:
+
+Ticket ID
+
+Validation URL (e.g. /ticket/verify/:id)
+
+Tamper-proof (server verified)
+
+QR will appear:
+
+On ticket page
+
+Inside PDF
+
+Same data source
+
+I already have the exact QR prompt ready, but we will NOT run it yet.
