@@ -1,0 +1,333 @@
+PROJECT TITLE
+
+Online Touristic Guide Web Application Using Python (Flask/Django)
+
+🎯 PROJECT OBJECTIVE
+
+Build a full-stack web application that serves as an online touristic guide system where users can explore tourist attractions, hotels, restaurants, travel tips, and plan trips. The system must include secure user authentication (signup and login), admin management dashboard, database storage, and a modern responsive UI.
+
+🏗️ TECHNOLOGY STACK REQUIREMENTS
+
+Frontend
+
+Raect
+
+Modern dashboard UI layout
+
+Database
+
+
+
+PostgreSQL optional for production
+
+Other Tools
+
+Google Maps API or Leaflet.js
+
+JWT or Session Authentication
+
+Password hashing (bcrypt or werkzeug.security)
+
+🚨 DEVELOPMENT PRIORITY ORDER (VERY IMPORTANT)
+🥇 PHASE 1 – USER AUTHENTICATION SYSTEM (TOP PRIORITY)
+1️⃣ Signup (User Registration) System
+
+Build a full signup system with:
+
+Registration form fields:
+
+Full Name
+
+Email
+
+Password
+
+Confirm Password
+
+Phone Number (optional)
+
+Client-side validation (HTML/JS)
+
+Server-side validation (Python)
+
+Password hashing before storing in database
+
+Email uniqueness check
+
+Success and error messages (alerts/toasts)
+
+Redirect to login after successful signup
+
+Database Table: users
+
+Fields:
+
+id (primary key)
+
+full_name
+
+email
+
+password_hash
+
+phone
+
+role (user/admin)
+
+created_at
+
+2️⃣ Login System
+
+Build a secure login system with:
+
+Login form fields:
+
+Email
+
+Password
+
+Password verification using hashing
+
+Session or JWT authentication
+
+Remember me option
+
+Error handling for invalid credentials
+
+Redirect to user dashboard after login
+
+3️⃣ Logout System
+
+Destroy session/token
+
+Redirect to home page
+
+4️⃣ Role-Based Access Control
+
+Normal users
+
+Admin users
+
+Protect admin routes
+
+🥈 PHASE 2 – USER DASHBOARD
+
+After login, create a User Dashboard:
+
+Welcome user by name
+
+Show:
+
+Favorite tourist places
+
+Recent viewed places
+
+Trip planner shortcut
+
+Sidebar navigation:
+
+Attractions
+
+Hotels
+
+Restaurants
+
+Map
+
+Travel Tips
+
+Profile Settings
+
+🥉 PHASE 3 – TOURISTIC CONTENT MODULES
+🌍 Tourist Attractions Module
+
+CRUD system for places
+
+Fields:
+
+Name
+
+Description
+
+City
+
+Entry fee
+
+Best visiting time
+
+Images
+
+Map coordinates
+
+🏨 Hotels Module
+
+List hotels
+
+Price per night
+
+Contact details
+
+Ratings
+
+🍽️ Restaurants Module
+
+Local restaurants
+
+Traditional foods
+
+Location and menu info
+
+🗺️ PHASE 4 – INTERACTIVE MAP SYSTEM
+
+Display tourist places on map
+
+Click marker → show details popup
+
+Use Google Maps API or Leaflet.js
+
+⭐ PHASE 5 – REVIEWS & RATINGS SYSTEM
+
+Users submit ratings and comments
+
+Admin approves or deletes reviews
+
+🧑‍💼 PHASE 6 – ADMIN DASHBOARD (VERY IMPORTANT)
+
+Admin panel must include:
+
+Manage users
+
+Add/edit/delete tourist places
+
+Manage hotels & restaurants
+
+Approve reviews
+
+Upload images
+
+Analytics charts:
+
+Total users
+
+Most visited places
+
+Reviews count
+
+🤖 PHASE 7 – ADVANCED FEATURES (OPTIONAL BUT IMPRESSIVE)
+
+Trip itinerary planner (based on budget and days)
+
+AI chatbot tour guide
+
+Recommendation system
+
+Multi-language support (English/French)
+
+PDF travel guide download
+
+🎨 UI/UX REQUIREMENTS
+
+Modern responsive layout
+
+Sidebar dashboard
+
+Cards for places
+
+Toast notifications
+
+Loading spinners & skeleton loaders
+
+Dark/light mode optional
+
+🗄️ DATABASE DESIGN REQUIREMENTS
+
+Tables:
+
+users
+
+attractions
+
+hotels
+
+restaurants
+
+reviews
+
+trips
+
+Include ER diagram and migration scripts.
+
+📂 PROJECT STRUCTURE REQUIREMENTS
+
+For Flask example:
+
+/touristic_guide
+│ app.py
+│ models.py
+│ database.db
+│ /templates
+│   login.html
+│   signup.html
+│   dashboard.html
+│   admin.html
+│ /static
+│   /css
+│   /js
+│   /images
+
+🔐 SECURITY REQUIREMENTS
+
+Hash passwords (bcrypt or werkzeug)
+
+Protect routes with login_required
+
+CSRF protection
+
+Input validation & sanitization
+
+📦 DELIVERABLES REQUIRED
+
+Full backend Python code
+
+Full frontend UI code
+
+Database schema & sample data
+
+Admin dashboard UI
+
+Installation & running guide
+
+Screenshots or UI mockups
+
+Project documentation (Chapter 1–5 style report)
+
+🧪 TESTING REQUIREMENTS
+
+Test signup and login
+
+Test admin privileges
+
+Test CRUD operations
+
+Test map integration
+
+🎓 ACADEMIC EMPHASIS
+
+This system must demonstrate:
+
+Web development with Python
+
+Database design
+
+Authentication system
+
+User interface design
+
+Software engineering methodology
+
+Real-world application relevance
+
+✅ FINAL INSTRUCTION TO AI AGENT
+
+Build the system step-by-step, starting with Signup and Login system as the highest priority, then User Dashboard, then Touristic modules, then Admin panel, then advanced features.
+Ensure code is modular, well-documented, and production-ready.
