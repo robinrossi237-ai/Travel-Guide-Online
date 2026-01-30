@@ -1,0 +1,9 @@
+node_modules/
+.pythonlibs/
+__pycache__/
+*.pyc
+.env
+.uv
+*.log
+dist/
+.vite/
