@@ -38,6 +38,7 @@ A full-stack web application serving as an online touristic guide system where u
    - Statistics overview
    - Quick navigation
    - Favorites management
+   - PDF Travel Guide export
 
 3. **Touristic Modules**
    - Attractions with CRUD
@@ -58,6 +59,22 @@ A full-stack web application serving as an online touristic guide system where u
    - Content management
    - Review moderation
    - Analytics
+
+7. **Landing Page**
+   - Hero section with travel imagery
+   - Feature highlights
+   - Statistics and CTA sections
+
+8. **PDF Travel Guide Export**
+   - Export favorites as PDF
+   - Organized by category
+   - Professional formatting
+
+9. **Travel Tips Section**
+   - 8 categories of travel advice
+   - Packing, safety, customs, transport
+   - Money, health, weather, photography
+   - Expandable accordion UI
 
 ## Default Credentials
 - **Admin**: admin@tourguide.com / admin123

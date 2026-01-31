@@ -1,6 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Compass, MapPin, Hotel, Utensils, Map, User, Settings, LogOut, Shield } from 'lucide-react';
+import { Compass, MapPin, Hotel, Utensils, Map, Lightbulb, User, Settings, LogOut, Shield } from 'lucide-react';
 
 function Layout({ children }) {
   const { user, logout } = useAuth();
@@ -43,6 +43,11 @@ function Layout({ children }) {
             <li>
               <NavLink to="/map" className={({ isActive }) => isActive ? 'active' : ''}>
                 <Map size={20} /> Map
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/tips" className={({ isActive }) => isActive ? 'active' : ''}>
+                <Lightbulb size={20} /> Travel Tips
               </NavLink>
             </li>
             <li>

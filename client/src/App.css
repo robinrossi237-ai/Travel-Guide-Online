@@ -1024,3 +1024,142 @@ td {
     padding: 40px 20px;
   }
 }
+
+.travel-tips-page {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.tips-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.tips-header h1 {
+  font-size: 32px;
+  color: #1e293b;
+  margin-bottom: 10px;
+}
+
+.tips-header p {
+  color: #64748b;
+  font-size: 16px;
+}
+
+.tips-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tip-category {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.category-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  background: white;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.category-header:hover {
+  background: #f8fafc;
+}
+
+.category-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.category-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.category-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.tip-count {
+  background: #f1f5f9;
+  color: #64748b;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+
+.tips-list {
+  padding: 0 24px 24px;
+  display: grid;
+  gap: 16px;
+}
+
+.tip-item {
+  background: #f8fafc;
+  padding: 20px;
+  border-radius: 10px;
+  border-left: 4px solid #667eea;
+}
+
+.tip-item h4 {
+  color: #1e293b;
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+
+.tip-item p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.tips-footer {
+  text-align: center;
+  margin-top: 40px;
+  padding: 40px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 16px;
+  color: white;
+}
+
+.tips-footer h3 {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+.tips-footer p {
+  opacity: 0.9;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+  .category-header {
+    padding: 16px;
+  }
+  
+  .category-title {
+    font-size: 16px;
+  }
+  
+  .tip-count {
+    display: none;
+  }
+}
