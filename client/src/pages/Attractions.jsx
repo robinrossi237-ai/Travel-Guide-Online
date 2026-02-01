@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { MapPin, DollarSign, Clock, Heart, Star } from 'lucide-react';
+import { MapPin, Clock, Heart, Star } from 'lucide-react';
+import { formatCurrency } from '../utils/currency';
 
 function Attractions() {
   const [attractions, setAttractions] = useState([]);
@@ -90,7 +91,7 @@ function Attractions() {
               <h3>{attraction.name}</h3>
               <p>{attraction.description?.substring(0, 100)}...</p>
               <div className="card-meta">
-                <span><DollarSign size={14} /> ${attraction.entry_fee}</span>
+                <span>{formatCurrency(attraction.entry_fee)}</span>
                 <span><Clock size={14} /> {attraction.best_time}</span>
               </div>
               <div className="card-actions">

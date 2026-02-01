@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { MapPin, DollarSign, Phone, Star, Heart } from 'lucide-react';
+import { MapPin, Phone, Star, Heart } from 'lucide-react';
+import { formatCurrency } from '../utils/currency';
 
 function Hotels() {
   const [hotels, setHotels] = useState([]);
@@ -68,7 +69,7 @@ function Hotels() {
               <h3>{hotel.name}</h3>
               <p>{hotel.description?.substring(0, 100)}...</p>
               <div className="card-meta">
-                <span><DollarSign size={14} /> ${hotel.price_per_night}/night</span>
+                <span>{formatCurrency(hotel.price_per_night)}/night</span>
                 <span><Star size={14} /> {hotel.rating}</span>
               </div>
               {hotel.contact && (

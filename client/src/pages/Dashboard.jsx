@@ -5,6 +5,7 @@ import { jsPDF } from 'jspdf';
 import 'jspdf-autotable';
 import { useAuth } from '../context/AuthContext';
 import { MapPin, Hotel, Utensils, Map, Heart, Star, Download, FileText } from 'lucide-react';
+import { formatCurrency } from '../utils/currency';
 
 function Dashboard() {
   const { user } = useAuth();
@@ -127,13 +128,13 @@ function Dashboard() {
         const hotelData = hotels.map(fav => [
           fav.item?.name || 'N/A',
           fav.item?.city || 'N/A',
-          fav.item?.price_range || 'N/A',
+          fav.item?.price_per_night ? formatCurrency(fav.item.price_per_night) : 'N/A',
           fav.item?.rating ? `${fav.item.rating}/5` : 'N/A'
         ]);
 
         doc.autoTable({
           startY: yPos,
-          head: [['Name', 'City', 'Price Range', 'Rating']],
+          head: [['Name', 'City', 'Price/Night', 'Rating']],
           body: hotelData,
           theme: 'striped',
           headStyles: { fillColor: [59, 130, 246] },
