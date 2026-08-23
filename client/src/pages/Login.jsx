@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 function Login() {
   const [email, setEmail] = useState('');
@@ -27,6 +27,11 @@ function Login() {
 
   return (
     <div className="auth-container">
+      <div className="auth-background" aria-hidden="true">
+        <span className="auth-bg auth-bg-1"></span>
+        <span className="auth-bg auth-bg-2"></span>
+        <span className="auth-bg auth-bg-3"></span>
+      </div>
       <div className="auth-card">
         <h1>Welcome Back</h1>
         <p>Sign in to continue exploring</p>
@@ -64,6 +69,9 @@ function Login() {
         <div className="auth-link">
           <span>Don't have an account? </span>
           <Link to="/signup">Sign Up</Link>
+        </div>
+        <div className="auth-link">
+          <Link to="/">Back to Home</Link>
         </div>
       </div>
     </div>

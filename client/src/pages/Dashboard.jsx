@@ -3,23 +3,44 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { jsPDF } from 'jspdf';
 import 'jspdf-autotable';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { MapPin, Hotel, Utensils, Map, Heart, Star, Download, FileText } from 'lucide-react';
+import Admin from './Admin';
 import { formatCurrency } from '../utils/currency';
 
 function Dashboard() {
   const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
   const [favorites, setFavorites] = useState([]);
   const [stats, setStats] = useState({ attractions: 0, hotels: 0, restaurants: 0 });
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
+    if (isAdmin) {
+      setLoading(false);
+      return;
+    }
     fetchData();
-  }, []);
+  }, [isAdmin]);
 
   const fetchData = async () => {
     try {
+      if (user?.role === 'admin') {
+        const [attRes, hotRes, resRes] = await Promise.all([
+          axios.get('/api/attractions'),
+          axios.get('/api/hotels'),
+          axios.get('/api/restaurants')
+        ]);
+        setFavorites([]);
+        setStats({
+          attractions: attRes.data.length,
+          hotels: hotRes.data.length,
+          restaurants: resRes.data.length
+        });
+        return;
+      }
+
       const [favRes, attRes, hotRes, resRes] = await Promise.all([
         axios.get('/api/favorites'),
         axios.get('/api/attractions'),
@@ -91,11 +112,17 @@ function Dashboard() {
         
         yPos += 15;
         
-        const attractionData = attractions.map(fav => [
-          fav.item?.name || 'N/A',
-          fav.item?.city || 'N/A',
-          fav.item?.description?.substring(0, 60) + '...' || 'No description'
-        ]);
+        const attractionData = attractions.map(fav => {
+          const description = fav.item?.description
+            ? `${fav.item.description.substring(0, 60)}...`
+            : 'No description';
+
+          return [
+            fav.item?.name || 'N/A',
+            fav.item?.city || 'N/A',
+            description
+          ];
+        });
 
         doc.autoTable({
           startY: yPos,
@@ -163,7 +190,7 @@ function Dashboard() {
         const restaurantData = restaurants.map(fav => [
           fav.item?.name || 'N/A',
           fav.item?.city || 'N/A',
-          fav.item?.cuisine || 'N/A',
+          fav.item?.cuisine_type || 'N/A',
           fav.item?.price_range || 'N/A'
         ]);
 
@@ -200,12 +227,23 @@ function Dashboard() {
     }
   };
 
+  if (isAdmin) {
+    return <Admin />;
+  }
+
   if (loading) {
     return <div className="loading-screen"><div className="spinner"></div></div>;
   }
 
   return (
     <div>
+      <div className="page-header">
+        <div>
+          <h1>Dashboard</h1>
+          <p>Your travel activity at a glance</p>
+        </div>
+      </div>
+
       <div className="welcome-section">
         <div className="welcome-header">
           <div>

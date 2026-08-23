@@ -10,6 +10,7 @@ function LandingPage() {
           <span>TourGuide</span>
         </div>
         <div className="nav-links">
+          <Link to="/catalog" className="nav-btn">Catalog</Link>
           <Link to="/login" className="nav-btn">Sign In</Link>
           <Link to="/signup" className="nav-btn nav-btn-primary">Get Started</Link>
         </div>
@@ -21,7 +22,7 @@ function LandingPage() {
           <p>Your personal guide to the best tourist attractions, hotels, and restaurants. Plan your perfect trip with interactive maps and real reviews.</p>
           <div className="hero-buttons">
             <Link to="/signup" className="btn-hero-primary">Start Exploring</Link>
-            <Link to="/login" className="btn-hero-secondary">Sign In</Link>
+            <Link to="/catalog" className="btn-hero-secondary">Browse Catalog</Link>
           </div>
         </div>
         <div className="hero-image">

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { User, Mail, Phone, Calendar } from 'lucide-react';
 
 function Profile() {
@@ -26,7 +26,7 @@ function Profile() {
       await updateProfile(formData);
       setMessage('Profile updated successfully!');
       setTimeout(() => setMessage(''), 3000);
-    } catch (err) {
+    } catch {
       setError('Failed to update profile. Please try again.');
     } finally {
       setLoading(false);
@@ -36,8 +36,10 @@ function Profile() {
   return (
     <div>
       <div className="page-header">
-        <h1>Profile Settings</h1>
-        <p>Manage your account information</p>
+        <div>
+          <h1>Profile Settings</h1>
+          <p>Manage your account information</p>
+        </div>
       </div>
 
       <div className="profile-form">

@@ -1,7 +1,7 @@
 [project]
 name = "repl-nix-workspace"
 version = "0.1.0"
-description = "Add your description here"
+description = "Travel Tour Guide"
 requires-python = ">=3.11"
 dependencies = [
     "bcrypt>=5.0.0",

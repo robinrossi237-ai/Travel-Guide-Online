@@ -1,34 +1,41 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Users, MapPin, Hotel, Utensils, Star, Check, X, Plus, Trash2, Edit } from 'lucide-react';
+import { Users, MapPin, Hotel, Utensils, Check, X, Plus, Trash2, Edit, Receipt, Eye } from 'lucide-react';
 import { formatCurrency } from '../utils/currency';
+import ListingModal from '../components/ListingModal';
 
 function Admin() {
   const [activeTab, setActiveTab] = useState('stats');
   const [stats, setStats] = useState({});
   const [users, setUsers] = useState([]);
   const [reviews, setReviews] = useState([]);
+  const [paymentProofs, setPaymentProofs] = useState([]);
+  const [paymentFilter, setPaymentFilter] = useState('pending');
   const [attractions, setAttractions] = useState([]);
   const [hotels, setHotels] = useState([]);
   const [restaurants, setRestaurants] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [modalType, setModalType] = useState('');
-  const [formData, setFormData] = useState({});
-  const [editId, setEditId] = useState(null);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+  const [selectedItem, setSelectedItem] = useState(null);
 
   useEffect(() => {
     fetchData();
   }, []);
 
+  useEffect(() => {
+    if (activeTab === 'payments') {
+      fetchPaymentProofs();
+    }
+  }, [activeTab, paymentFilter]);
+
   const fetchData = async () => {
     try {
-      const [statsRes, usersRes, reviewsRes, attRes, hotRes, resRes] = await Promise.all([
+      const [statsRes, usersRes, reviewsRes, paymentsRes, attRes, hotRes, resRes] = await Promise.all([
         axios.get('/api/admin/stats'),
         axios.get('/api/admin/users'),
         axios.get('/api/admin/reviews'),
+        axios.get('/api/admin/payment-proofs?status=pending'),
         axios.get('/api/attractions'),
         axios.get('/api/hotels'),
         axios.get('/api/restaurants')
@@ -36,6 +43,7 @@ function Admin() {
       setStats(statsRes.data);
       setUsers(usersRes.data);
       setReviews(reviewsRes.data);
+      setPaymentProofs(paymentsRes.data);
       setAttractions(attRes.data);
       setHotels(hotRes.data);
       setRestaurants(resRes.data);
@@ -43,6 +51,45 @@ function Admin() {
       console.error('Error fetching data:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchPaymentProofs = async () => {
+    try {
+      const url = paymentFilter === 'all'
+        ? '/api/admin/payment-proofs'
+        : `/api/admin/payment-proofs?status=${encodeURIComponent(paymentFilter)}`;
+      const res = await axios.get(url);
+      setPaymentProofs(res.data);
+    } catch (error) {
+      console.error('Error fetching payment proofs:', error);
+    }
+  };
+
+  const openPaymentProof = async (proof) => {
+    try {
+      const res = await axios.get(proof.file_url || `/api/payment-proofs/${proof.id}/file`, { responseType: 'blob' });
+      const url = URL.createObjectURL(res.data);
+      window.open(url, '_blank', 'noopener,noreferrer');
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (error) {
+      console.error('Error opening payment proof:', error);
+      alert('Unable to open payment proof.');
+    }
+  };
+
+  const updatePaymentProofStatus = async (proofId, status) => {
+    let admin_note = '';
+    if (status === 'rejected') {
+      admin_note = prompt('Reason for rejection (optional):') || '';
+    }
+
+    try {
+      await axios.put(`/api/admin/payment-proofs/${proofId}`, { status, admin_note: admin_note || undefined });
+      await fetchPaymentProofs();
+    } catch (error) {
+      console.error('Error updating payment proof:', error);
+      alert(error.response?.data?.error || 'Unable to update payment proof.');
     }
   };
 
@@ -86,44 +133,14 @@ function Admin() {
 
   const openCreateModal = (type) => {
     setModalType(type);
-    setEditId(null);
-    setFormData({});
-    setError('');
+    setSelectedItem(null);
     setShowModal(true);
   };
 
   const openEditModal = (type, item) => {
     setModalType(type);
-    setEditId(item.id);
-    setFormData({ ...item });
-    setError('');
+    setSelectedItem(item);
     setShowModal(true);
-  };
-
-  const handleFormSubmit = async () => {
-    if (!formData.name || !formData.city) {
-      setError('Name and City are required');
-      return;
-    }
-
-    setSaving(true);
-    setError('');
-
-    try {
-      if (editId) {
-        await axios.put(`/api/${modalType}s/${editId}`, formData);
-      } else {
-        await axios.post(`/api/${modalType}s`, formData);
-      }
-      await fetchData();
-      setShowModal(false);
-      setFormData({});
-    } catch (error) {
-      console.error('Error saving:', error);
-      setError(error.response?.data?.error || 'Failed to save. Please try again.');
-    } finally {
-      setSaving(false);
-    }
   };
 
   const handleDelete = async (type, id) => {
@@ -135,6 +152,15 @@ function Admin() {
       console.error('Error deleting:', error);
       alert('Failed to delete. Please try again.');
     }
+  };
+
+  const formatRestaurantPriceRange = (item) => {
+    const min = Number(item?.price_range_min_fcfa);
+    const max = Number(item?.price_range_max_fcfa);
+    if (Number.isFinite(min) && Number.isFinite(max)) {
+      return `${formatCurrency(min)} - ${formatCurrency(max)}`;
+    }
+    return item?.price_range || '-';
   };
 
   if (loading) {
@@ -182,6 +208,7 @@ function Admin() {
         <button className={`admin-tab ${activeTab === 'stats' ? 'active' : ''}`} onClick={() => setActiveTab('stats')}>Overview</button>
         <button className={`admin-tab ${activeTab === 'users' ? 'active' : ''}`} onClick={() => setActiveTab('users')}>Users</button>
         <button className={`admin-tab ${activeTab === 'reviews' ? 'active' : ''}`} onClick={() => setActiveTab('reviews')}>Reviews</button>
+        <button className={`admin-tab ${activeTab === 'payments' ? 'active' : ''}`} onClick={() => setActiveTab('payments')}>Payments</button>
         <button className={`admin-tab ${activeTab === 'attractions' ? 'active' : ''}`} onClick={() => setActiveTab('attractions')}>Attractions</button>
         <button className={`admin-tab ${activeTab === 'hotels' ? 'active' : ''}`} onClick={() => setActiveTab('hotels')}>Hotels</button>
         <button className={`admin-tab ${activeTab === 'restaurants' ? 'active' : ''}`} onClick={() => setActiveTab('restaurants')}>Restaurants</button>
@@ -194,6 +221,7 @@ function Admin() {
             <p>Welcome to the admin dashboard. Use the tabs above to manage users, reviews, attractions, hotels, and restaurants.</p>
             <ul className="overview-list">
               <li><strong>{stats.pending_reviews || 0}</strong> reviews pending approval</li>
+              <li><strong>{stats.pending_payment_proofs || 0}</strong> payment proofs pending approval</li>
               <li><strong>{stats.total_users || 0}</strong> registered users</li>
               <li><strong>{(stats.total_attractions || 0) + (stats.total_hotels || 0) + (stats.total_restaurants || 0)}</strong> total listings</li>
             </ul>
@@ -291,6 +319,90 @@ function Admin() {
                         <Trash2 size={14} />
                       </button>
                     </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {activeTab === 'payments' && (
+        <div className="admin-section">
+          <div className="section-header">
+            <h3>Payment Proofs</h3>
+            <div className="filter-controls">
+              <select value={paymentFilter} onChange={(e) => setPaymentFilter(e.target.value)}>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+                <option value="all">All</option>
+              </select>
+            </div>
+          </div>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Booking</th>
+                <th>User</th>
+                <th>Place</th>
+                <th>Amount</th>
+                <th>Txn Ref</th>
+                <th>Note</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {paymentProofs.length === 0 ? (
+                <tr><td colSpan="8" style={{ textAlign: 'center', padding: '40px' }}>No payment proofs found</td></tr>
+              ) : paymentProofs.map(proof => (
+                <tr key={proof.id}>
+                  <td><strong>{proof.booking?.reference || `#${proof.booking_id}`}</strong></td>
+                  <td>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                      <span><strong>{proof.booking_user?.full_name || '-'}</strong></span>
+                      <span style={{ fontSize: 12, color: 'var(--gray-500)' }}>{proof.booking_user?.email || '-'}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <Receipt size={16} />
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        <span><strong>{proof.booking?.item?.name || '-'}</strong></span>
+                        <span style={{ fontSize: 12, color: 'var(--gray-500)' }}>{proof.booking?.item?.city || '-'}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>{formatCurrency(proof.booking?.amount || 0)}</td>
+                  <td>{proof.transaction_reference || '-'}</td>
+                  <td style={{ maxWidth: 240 }}>{proof.note || '-'}</td>
+                  <td>
+                    <span className={`status-badge ${proof.status}`}>
+                      {proof.status}
+                    </span>
+                  </td>
+                  <td>
+                    <div className="action-btns">
+                      <button className="action-btn edit" onClick={() => openPaymentProof(proof)}>
+                        <Eye size={14} /> View
+                      </button>
+                      {proof.status === 'pending' && (
+                        <>
+                          <button className="action-btn approve" onClick={() => updatePaymentProofStatus(proof.id, 'approved')}>
+                            <Check size={14} /> Approve
+                          </button>
+                          <button className="action-btn reject" onClick={() => updatePaymentProofStatus(proof.id, 'rejected')}>
+                            <X size={14} /> Reject
+                          </button>
+                        </>
+                      )}
+                    </div>
+                    {proof.admin_note && proof.status === 'rejected' && (
+                      <div style={{ marginTop: 8, fontSize: 12, color: 'var(--danger)' }}>
+                        <strong>Admin note:</strong> {proof.admin_note}
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -413,7 +525,7 @@ function Admin() {
                   <td><strong>{item.name}</strong></td>
                   <td>{item.city}</td>
                   <td>{item.cuisine_type || '-'}</td>
-                  <td>{item.price_range || '-'}</td>
+                  <td>{formatRestaurantPriceRange(item)}</td>
                   <td>
                     <div className="action-btns">
                       <button className="action-btn edit" onClick={() => openEditModal('restaurant', item)}>
@@ -432,184 +544,13 @@ function Admin() {
       )}
 
       {showModal && (
-        <div className="modal-overlay" onClick={() => setShowModal(false)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h2>{editId ? 'Edit' : 'Add New'} {modalType.charAt(0).toUpperCase() + modalType.slice(1)}</h2>
-            
-            {error && <div className="error-message">{error}</div>}
-            
-            <div className="form-group">
-              <label>Name *</label>
-              <input 
-                type="text" 
-                value={formData.name || ''} 
-                onChange={(e) => setFormData({...formData, name: e.target.value})}
-                placeholder="Enter name"
-              />
-            </div>
-            <div className="form-group">
-              <label>Description</label>
-              <textarea 
-                value={formData.description || ''} 
-                onChange={(e) => setFormData({...formData, description: e.target.value})}
-                placeholder="Enter description"
-                rows="3"
-              />
-            </div>
-            <div className="form-group">
-              <label>City *</label>
-              <input 
-                type="text" 
-                value={formData.city || ''} 
-                onChange={(e) => setFormData({...formData, city: e.target.value})}
-                placeholder="Enter city"
-              />
-            </div>
-            <div className="form-group">
-              <label>Image URL</label>
-              <input 
-                type="text" 
-                value={formData.image_url || ''} 
-                onChange={(e) => setFormData({...formData, image_url: e.target.value})}
-                placeholder="https://example.com/image.jpg"
-              />
-            </div>
-            <div className="form-row">
-              <div className="form-group">
-                <label>Latitude</label>
-                <input 
-                  type="number" 
-                  step="any" 
-                  value={formData.latitude || ''} 
-                  onChange={(e) => setFormData({...formData, latitude: parseFloat(e.target.value) || null})}
-                  placeholder="e.g. 48.8566"
-                />
-              </div>
-              <div className="form-group">
-                <label>Longitude</label>
-                <input 
-                  type="number" 
-                  step="any" 
-                  value={formData.longitude || ''} 
-                  onChange={(e) => setFormData({...formData, longitude: parseFloat(e.target.value) || null})}
-                  placeholder="e.g. 2.3522"
-                />
-              </div>
-            </div>
-            
-            {modalType === 'attraction' && (
-              <>
-                <div className="form-group">
-                  <label>Entry Fee (FCFA)</label>
-                  <input 
-                    type="number" 
-                    value={formData.entry_fee || ''} 
-                    onChange={(e) => setFormData({...formData, entry_fee: parseFloat(e.target.value) || 0})}
-                    placeholder="e.g. 5000"
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Best Time to Visit</label>
-                  <input 
-                    type="text" 
-                    value={formData.best_time || ''} 
-                    onChange={(e) => setFormData({...formData, best_time: e.target.value})}
-                    placeholder="e.g. Morning, Spring"
-                  />
-                </div>
-              </>
-            )}
-            
-            {modalType === 'hotel' && (
-              <>
-                <div className="form-group">
-                  <label>Price per Night (FCFA) *</label>
-                  <input 
-                    type="number" 
-                    value={formData.price_per_night || ''} 
-                    onChange={(e) => setFormData({...formData, price_per_night: parseFloat(e.target.value) || 0})}
-                    placeholder="e.g. 50000"
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Contact</label>
-                  <input 
-                    type="text" 
-                    value={formData.contact || ''} 
-                    onChange={(e) => setFormData({...formData, contact: e.target.value})}
-                    placeholder="Phone or email"
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Rating (0-5)</label>
-                  <input 
-                    type="number" 
-                    step="0.1" 
-                    min="0"
-                    max="5" 
-                    value={formData.rating || ''} 
-                    onChange={(e) => setFormData({...formData, rating: parseFloat(e.target.value) || 0})}
-                    placeholder="e.g. 4.5"
-                  />
-                </div>
-              </>
-            )}
-            
-            {modalType === 'restaurant' && (
-              <>
-                <div className="form-group">
-                  <label>Cuisine Type</label>
-                  <input 
-                    type="text" 
-                    value={formData.cuisine_type || ''} 
-                    onChange={(e) => setFormData({...formData, cuisine_type: e.target.value})}
-                    placeholder="e.g. French, Italian, Local"
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Price Range</label>
-                  <select 
-                    value={formData.price_range || ''} 
-                    onChange={(e) => setFormData({...formData, price_range: e.target.value})}
-                  >
-                    <option value="">Select price range</option>
-                    <option value="$">$ - Budget</option>
-                    <option value="$$">$$ - Moderate</option>
-                    <option value="$$$">$$$ - Upscale</option>
-                    <option value="$$$$">$$$$ - Fine Dining</option>
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label>Contact</label>
-                  <input 
-                    type="text" 
-                    value={formData.contact || ''} 
-                    onChange={(e) => setFormData({...formData, contact: e.target.value})}
-                    placeholder="Phone or email"
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Menu Highlights</label>
-                  <input 
-                    type="text" 
-                    value={formData.menu_highlights || ''} 
-                    onChange={(e) => setFormData({...formData, menu_highlights: e.target.value})}
-                    placeholder="e.g. Grilled Fish, Local Dishes"
-                  />
-                </div>
-              </>
-            )}
-
-            <div className="modal-actions">
-              <button className="btn btn-secondary" onClick={() => setShowModal(false)} disabled={saving}>
-                Cancel
-              </button>
-              <button className="btn" onClick={handleFormSubmit} disabled={saving}>
-                {saving ? 'Saving...' : (editId ? 'Update' : 'Create')}
-              </button>
-            </div>
-          </div>
-        </div>
+        <ListingModal
+          type={modalType}
+          isOpen={showModal}
+          onClose={() => setShowModal(false)}
+          initialData={selectedItem}
+          onSaved={fetchData}
+        />
       )}
     </div>
   );

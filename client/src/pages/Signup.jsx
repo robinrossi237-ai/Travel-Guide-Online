@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 function Signup() {
   const [formData, setFormData] = useState({
@@ -47,13 +47,18 @@ function Signup() {
 
   return (
     <div className="auth-container">
-      <div className="auth-card">
+      <div className="auth-background" aria-hidden="true">
+        <span className="auth-bg auth-bg-1"></span>
+        <span className="auth-bg auth-bg-2"></span>
+        <span className="auth-bg auth-bg-3"></span>
+      </div>
+      <div className="auth-card auth-card-signup">
         <h1>Create Account</h1>
         <p>Join us and start exploring</p>
         
         {error && <div className="error-message">{error}</div>}
         
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} className="auth-form-grid">
           <div className="form-group">
             <label>Full Name</label>
             <input
@@ -113,14 +118,19 @@ function Signup() {
             />
           </div>
           
-          <button type="submit" className="btn" disabled={loading}>
+          <button type="submit" className="btn signup-submit" disabled={loading}>
             {loading ? 'Creating Account...' : 'Sign Up'}
           </button>
         </form>
         
-        <div className="auth-link">
-          <span>Already have an account? </span>
-          <Link to="/login">Sign In</Link>
+        <div className="auth-links-row">
+          <div className="auth-link">
+            <span>Already have an account? </span>
+            <Link to="/login">Sign In</Link>
+          </div>
+          <div className="auth-link">
+            <Link to="/">Back to Home</Link>
+          </div>
         </div>
       </div>
     </div>
