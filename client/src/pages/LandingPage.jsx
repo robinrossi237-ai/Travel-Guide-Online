@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Compass, MapPin, Hotel, Utensils, Map, Star, Users, Shield } from 'lucide-react';
+import { Compass, MapPin, Hotel, Utensils, Map, Star, Users, Shield, Menu, X } from 'lucide-react';
 
 function LandingPage() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <div className="landing-page">
       <nav className="landing-nav">
@@ -9,10 +12,17 @@ function LandingPage() {
           <Compass size={32} />
           <span>TourGuide</span>
         </div>
-        <div className="nav-links">
-          <Link to="/catalog" className="nav-btn">Catalog</Link>
-          <Link to="/login" className="nav-btn">Sign In</Link>
-          <Link to="/signup" className="nav-btn nav-btn-primary">Get Started</Link>
+        <button
+          className="nav-toggle"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Toggle navigation"
+        >
+          {menuOpen ? <X size={26} /> : <Menu size={26} />}
+        </button>
+        <div className={`nav-links ${menuOpen ? 'nav-links-open' : ''}`}>
+          <Link to="/catalog" className="nav-btn" onClick={() => setMenuOpen(false)}>Catalog</Link>
+          <Link to="/login" className="nav-btn" onClick={() => setMenuOpen(false)}>Sign In</Link>
+          <Link to="/signup" className="nav-btn nav-btn-primary" onClick={() => setMenuOpen(false)}>Get Started</Link>
         </div>
       </nav>
 
